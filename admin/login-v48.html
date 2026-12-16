@@ -1,1 +1,135 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ff0f68"><meta name="robots" content="noindex,nofollow,noarchive"><title>Login — GDS Admin</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.min.js"></script><style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:18px;background:linear-gradient(#fff6fa,#fff);font-family:Inter,system-ui;color:#29171d}.card{width:min(440px,100%);background:#fff;border:1px solid #efdde4;border-radius:24px;padding:24px;box-shadow:0 25px 70px #4a101e1a}.logo{width:210px;height:auto;max-height:180px;object-fit:contain;display:block;margin:auto;opacity:1;visibility:visible}.card h1{text-align:center;color:#4a101e;margin:6px 0}.card p{text-align:center;color:#78616a}.field{margin:12px 0}.field label{font-size:12px;font-weight:800;color:#4a101e}.field input{display:block;width:100%;margin-top:5px;border:1px solid #efdde4;border-radius:12px;padding:13px;font-size:16px}button{width:100%;border:0;border-radius:13px;padding:13px;background:linear-gradient(90deg,#ff0f68,#ff4e8e);color:white;font-weight:900;font-size:15px}.msg{min-height:22px;margin-top:12px;font-size:13px;color:#b02a42}.ok{color:#14753e}</style></head><body><main class="card"><img class="logo" src="../assets/logo-oficial-hq-v65.webp?v=65" alt="Geladinho dos Sonhos" onerror="this.onerror=null;this.src='../assets/icon-512.png?v=65'"><h1>GDS Admin</h1><p>Entre com a conta administrativa.</p><div class="field"><label>E-mail<input id="email" type="email" autocomplete="username"></label></div><div class="field"><label>Senha<input id="password" type="password" autocomplete="current-password"></label></div><button id="login">Entrar</button><div id="msg" class="msg"></div></main><script>(()=>{if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw-admin.js?v=65',{scope:'./'}).catch(()=>{});const sb=supabase.createClient('https://qpqruhcspbdxjcnbhdhn.supabase.co','sb_publishable_JVYvfl7nrRmlm17qF_KI8A_1H8mtvLk'),$=x=>document.getElementById(x);async function route(){const {data:{session}}=await sb.auth.getSession();if(!session)return;const aal=await sb.auth.mfa.getAuthenticatorAssuranceLevel();if(aal.data?.currentLevel==='aal2'){location.replace('./?v=65');return}if(aal.data?.nextLevel==='aal2')location.replace('mfa-v48.html?v=65')}route();$('login').onclick=async()=>{$('msg').textContent='Entrando…';const {error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){$('msg').textContent=error.message;return}const aal=await sb.auth.mfa.getAuthenticatorAssuranceLevel();location.replace(aal.data?.currentLevel==='aal2'?'./?v=65':'mfa-v48.html?v=65')};document.addEventListener('keydown',e=>{if(e.key==='Enter')$('login').click()})})();</script></body></html>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ff0f68"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><title>Login — GDS Admin</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.min.js"></script><style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:18px;background:linear-gradient(#fff6fa,#fff);font-family:Inter,system-ui;color:#29171d}.card{width:min(440px,100%);background:#fff;border:1px solid #efdde4;border-radius:24px;padding:24px;box-shadow:0 25px 70px #4a101e1a}.logo{width:210px;height:auto;max-height:180px;object-fit:contain;display:block;margin:auto;opacity:1;visibility:visible}.card h1{text-align:center;color:#4a101e;margin:6px 0}.card p{text-align:center;color:#78616a}.field{margin:12px 0}.field label{font-size:12px;font-weight:800;color:#4a101e}.field input{display:block;width:100%;margin-top:5px;border:1px solid #efdde4;border-radius:12px;padding:13px;font-size:16px}button{width:100%;border:0;border-radius:13px;padding:13px;background:linear-gradient(90deg,#ff0f68,#ff4e8e);color:white;font-weight:900;font-size:15px}.msg{min-height:22px;margin-top:12px;font-size:13px;color:#b02a42}.ok{color:#14753e}button{cursor:pointer}button:disabled{opacity:.6}.link{background:none;color:#ac114e;margin-top:6px}.msg{text-align:center}.logo{max-width:100%}</style></head><body><main class="card"><img class="logo" src="../assets/logo-oficial-hq-v65.webp?v=65" alt="Geladinho dos Sonhos" onerror="this.onerror=null;this.src='../assets/icon-512.png?v=65'"><h1>GDS Admin</h1>
+<p id="help">Entre com a conta administrativa.</p>
+<form id="access">
+<div class="field"><label>E-mail<input id="email" type="email" required autocomplete="username"></label></div>
+<div class="field" id="secret"><label>Senha<input id="password" type="password" required autocomplete="current-password"></label></div>
+<button id="login">Entrar</button>
+<button type="button" class="link" id="forgot">Esqueci minha senha</button>
+</form>
+<form hidden id="verify">
+<div class="field"><label>Código do aplicativo autenticador<input id="otp" required pattern="[0-9]{6}" inputmode="numeric" autocomplete="one-time-code"></label></div>
+<button>Confirmar código</button>
+</form>
+<form hidden id="reset">
+<div class="field"><label>Nova senha (mínimo de 8 caracteres)<input id="first" required minlength="8" type="password" autocomplete="new-password"></label></div>
+<div class="field"><label>Confirme a nova senha<input id="second" required type="password" autocomplete="new-password"></label></div>
+<button>Salvar nova senha</button>
+</form>
+<button hidden type="button" class="link" id="back">Voltar ao login</button>
+<div id="msg" role="status" class="msg"></div>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw-admin.js?v=65',{scope:'./'}).catch(()=>{});
+const params=new URLSearchParams(location.search);
+const callback=params.has('code')||params.has('error')||location.hash.includes('error=');
+if(callback) history.replaceState(null,'',location.pathname);
+const sb=supabase.createClient('https://qpqruhcspbdxjcnbhdhn.supabase.co','sb_publishable_JVYvfl7nrRmlm17qF_KI8A_1H8mtvLk',{auth:{detectSessionInUrl:false}});
+// A sessão temporária fica em memória. Só o verificador PKCE precisa sobreviver à abertura do e-mail.
+const memory=new Map();
+const storage={
+ getItem:k=>k.endsWith('-code-verifier')?localStorage.getItem(k):memory.get(k)??null,
+ setItem:(k,v)=>k.endsWith('-code-verifier')?localStorage.setItem(k,v):memory.set(k,v),
+ removeItem:k=>k.endsWith('-code-verifier')?localStorage.removeItem(k):memory.delete(k)
+};
+const recovery=supabase.createClient('https://qpqruhcspbdxjcnbhdhn.supabase.co','sb_publishable_JVYvfl7nrRmlm17qF_KI8A_1H8mtvLk',{auth:{
+ storageKey:'gds-recovery',storage,flowType:'pkce',detectSessionInUrl:false,autoRefreshToken:false
+}}).auth;
+let forgot=false,factorId,busy=false;
+function message(value,ok=false){
+ $('msg').className=ok?'msg ok':'msg';
+ $('msg').textContent=value;
+}
+function show(id,help){
+ for(const name of ['access','verify','reset']) $(name).hidden=name!==id;
+ $('back').hidden=id==='access';
+ $('help').textContent=help;
+ message('');
+}
+function go(level){
+ location.replace(level.currentLevel==='aal2'?'./?v=65':'mfa-v48.html?v=65');
+}
+async function run(action){
+ if(busy)return;
+ busy=true;
+ const buttons=document.querySelectorAll('button');
+ buttons.forEach(b=>b.disabled=true);
+ try{await action()}catch(e){
+ message(e.status===429?'Muitas tentativas. Aguarde alguns minutos.':'Não foi possível concluir. Confira a conexão e tente novamente.');
+ }finally{busy=false;buttons.forEach(b=>b.disabled=false)}
+}
+function checked({data,error}){if(error)throw error;return data}
+$('back').onclick=()=>location.replace(location.pathname);
+$('forgot').onclick=()=>{
+ forgot=!forgot;
+ $('password').value='';
+ $('secret').hidden=$('password').disabled=forgot;
+ $('login').textContent=forgot?'Enviar link de recuperação':'Entrar';
+ $('forgot').textContent=forgot?'Voltar ao login':'Esqueci minha senha';
+ show('access',forgot?'Informe o e-mail da conta. Abra o link no mesmo navegador e aparelho.':'Entre com a conta administrativa.');
+ $('email').focus();
+};
+$('access').onsubmit=e=>{
+ e.preventDefault();
+ run(async()=>{
+ const email=$('email').value.trim();
+ if(forgot){
+ message('Solicitando link…');
+ checked(await recovery.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname}));
+ show(null,'Confira seu e-mail');
+ message('Se o endereço estiver cadastrado, abra o link mais recente neste navegador. Confira também o spam.',true);
+ return;
+ }
+ message('Entrando…');
+ const {error}=await sb.auth.signInWithPassword({email,password:$('password').value});
+ if(error)return message('Não foi possível entrar. Confira o e-mail e a senha.');
+ go(checked(await sb.auth.mfa.getAuthenticatorAssuranceLevel()));
+ });
+};
+function newPassword(){show('reset','Crie uma nova senha para o painel.')}
+$('verify').onsubmit=e=>{
+ e.preventDefault();
+ run(async()=>{
+ const {error}=await recovery.mfa.challengeAndVerify({factorId,code:$('otp').value});
+ $('otp').value='';
+ if(error)return message('Código inválido ou expirado. Use o código atual.');
+ newPassword();
+ });
+};
+$('reset').onsubmit=e=>{
+ e.preventDefault();
+ run(async()=>{
+ if($('first').value!==$('second').value)return message('As senhas não coincidem.');
+ const {error}=await recovery.updateUser({password:$('first').value});
+ if(error)return message(error.code==='same_password'?'Escolha uma senha diferente da anterior.':'Não foi possível salvar. Tente uma senha mais forte ou solicite outro link.');
+ $('reset').reset();
+ show(null,'Senha atualizada');
+ message('Entre com a nova senha.',true);
+ await recovery.signOut({scope:'local'}).catch(()=>{});
+ memory.clear();
+ });
+};
+run(async()=>{
+ if(!callback){
+ if(checked(await sb.auth.getSession()).session){
+ const level=checked(await sb.auth.mfa.getAuthenticatorAssuranceLevel());
+ if(level.currentLevel==='aal2'||level.nextLevel==='aal2')go(level);
+ }
+ return;
+ }
+ show(null,'Validando o link…');
+ const code=params.get('code');
+ if(!code||!(await recovery.exchangeCodeForSession(code)).data?.session){
+ show(null,'Link inválido ou expirado. Solicite outro link e abra no mesmo navegador.');
+ return;
+ }
+ const level=checked(await recovery.mfa.getAuthenticatorAssuranceLevel());
+ if(level.nextLevel==='aal2'&&level.currentLevel!=='aal2'){
+ factorId=checked(await recovery.mfa.listFactors()).totp[0]?.id;
+ if(!factorId)return show(null,'Não foi possível localizar o autenticador da conta.');
+ show('verify','Confirme sua identidade com o código de 6 dígitos.');
+ }else newPassword();
+});
+})();
+</script></body></html>
